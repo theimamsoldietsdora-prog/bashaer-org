@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="حركة البشائر">
+    <title>تنظيمات حركة البشائر الشبابية - مكتب المهندس حيدر الحجيمي</title>
+    
+    <!-- خط تجوال العربي -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبة الأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- مكتبة قراءة النصوص من الصور OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #0f3d2e;
+            --primary-light: #1a5c46;
+            --accent: #c59b27;
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; background-color: var(--bg); color: var(--text); padding-bottom: 85px; }
+
+        /* الهيدر العلوي */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 15px 18px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-titles h1 { margin: 0; font-size: 1.1rem; font-weight: 800; line-height: 1.3; }
+        .header-titles p { margin: 2px 0 0; font-size: 0.78rem; color: #e2e8f0; font-weight: 500; }
+        .badge-admin { background: var(--accent); color: #000; padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
+
+        /* الحاوية الرئيسية */
+        .container { padding: 15px; max-width: 800px; margin: auto; }
+        .section { display: none; animation: fadeIn 0.25s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* البطاقات الإحصائية */
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        .stat-card {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-right: 4px solid var(--primary);
+        }
+        .stat-card.accent { border-right-color: var(--accent); }
+        .stat-card.success { border-right-color: var(--success); }
+        .stat-card h3 { margin: 0; font-size: 0.85rem; color: var(--muted); }
+        .stat-card .num { font-size: 1.7rem; font-weight: 800; color: var(--primary); margin-top: 5px; }
+
+        /* النماذج والحقول */
+        .card { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .card-title { font-weight: 800; font-size: 1.05rem; margin-bottom: 15px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+        input, select, textarea {
+            width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px;
+            font-size: 0.95rem; background: #fff; transition: 0.2s;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+        /* منطقة رفع الصور */
+        .upload-box {
+            border: 2px dashed var(--primary-light);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            position: relative;
+        }
+        .upload-box i { font-size: 1.8rem; color: var(--primary); margin-bottom: 5px; }
+        .preview-img { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 10px; display: none; }
+
+        /* الأزرار */
+        .btn {
+            width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 1rem;
+            font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-accent { background: var(--accent); color: #000; }
+        .btn-sm { padding: 7px 12px; font-size: 0.8rem; border-radius: 8px; width: auto; }
+        .btn-vote-yes { background: var(--success); color: white; }
+        .btn-vote-no { background: #e2e8f0; color: var(--text); }
+
+        /* بطاقات الملفات التنظيمية */
+        .dept-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px; border-bottom: 1px solid var(--border);
+        }
+        .dept-item:last-child { border-bottom: none; }
+        .dept-count { background: var(--primary); color: white; padding: 3px 10px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; }
+
+        /* بطاقة العضو في القائمة */
+        .member-card {
+            background: white; border-radius: 14px; padding: 15px; margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04); border: 1px solid var(--border);
+        }
+        .member-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .member-name { font-weight: 800; font-size: 1.05rem; color: var(--primary); }
+        .member-dept { background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
+        .member-meta { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+        .member-actions { display: flex; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+
+        /* شريط التنقل السفلي */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; background: white;
+            display: flex; justify-content: space-around; padding: 10px 5px 20px;
+            box-shadow: 0 -2px 15px rgba(0,0,0,0.08); z-index: 100;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            color: var(--muted); text-decoration: none; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+        }
+        .nav-item i { font-size: 1.25rem; }
+        .nav-item.active { color: var(--primary); }
+
+        .toast {
+            position: fixed; top: 85px; left: 50%; transform: translateX(-50%);
+            background: #1e293b; color: white; padding: 12px 24px; border-radius: 30px;
+            font-size: 0.9rem; z-index: 999; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .ocr-status { font-size: 0.8rem; color: var(--accent); font-weight: 700; margin-top: 5px; display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <div class="header-titles">
+            <h1><i class="fa-solid fa-sitemap"></i> تنظيمات حركة البشائر الشبابية</h1>
+            <p>مكتب المهندس حيدر الحجيمي</p>
+        </div>
+        <span class="badge-admin" id="syncStatus">متصل سحابياً</span>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div class="container">
+        <!-- 1. لوحة القيادة والإحصائيات -->
+        <div id="sec-dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>إجمالي المنتمين</h3>
+                    <div class="num" id="stat-total">0</div>
+                </div>
+                <div class="stat-card accent">
+                    <h3>إجمالي الوصول (الأصوات)</h3>
+                    <div class="num" id="stat-reach">0</div>
+                </div>
+                <div class="stat-card success">
+                    <h3>المشاركون بالانتخابات</h3>
+                    <div class="num" id="stat-voted">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>نسبة المشاركة</h3>
+                    <div class="num" id="stat-percent">0%</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-folder-tree"></i> إحصائيات الملفات التنظيمية (11 ملف)</div>
+                <div id="departments-summary"></div>
+            </div>
+        </div>
+
+        <!-- 2. تسجيل منتسب جديد -->
+        <div id="sec-register" class="section">
+            <form id="memberForm">
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-id-card"></i> الوثائق الثبوتية والمسح الذكي</div>
+                    
+                    <div class="form-group">
+                        <label>صورة البطاقة الوطنية / هوية الأحوال المدنية</label>
+                        <div class="upload-box" onclick="document.getElementById('idCardInput').click()">
+                            <i class="fa-solid fa-camera"></i>
+                            <div>اضغط لالتقاط أو اختيار صورة الهوية</div>
+                            <div class="ocr-status" id="ocrStatus">جاري قراءة البيانات من الصورة...</div>
+                            <img id="idCardPreview" class="preview-img">
+                        </div>
+                        <input type="file" id="idCardInput" accept="image/*" style="display:none" onchange="handleImageUpload(this, 'idCardPreview', true)">
+                    </div>
+
+                    <div class="form-group">
+                        <label>صورة بطاقة السكن</label>
+                        <div class="upload-box" onclick="document.getElementById('resCardInput').click()">
+                            <i class="fa-solid fa-house-user"></i>
+                            <div>اضغط لالتقاط أو اختيار بطاقة السكن</div>
+                            <img id="resCardPreview" class="preview-img">
+                        </div>
+                        <input type="file" id="resCardInput" accept="image/*" style="display:none" onchange="handleImageUpload(this, 'resCardPreview', false)">
+                    </div>
+
+                    <div class="form-group">
+                        <label>رقم البطاقة الوطنية / الهوية (يمنع التكرار) *</label>
+                        <input type="text" id="nationalId" required placeholder="أدخل الرقم الوطني أو رقم الهوية">
+                    </div>
+
+                    <div class="form-group">
+                        <label>رقم بطاقة السكن *</label>
+                        <input type="text" id="residenceId" required placeholder="أدخل رقم بطاقة السكن">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-user-plus"></i> البيانات الشخصية والتنظيمية</div>
+                    
+                    <div class="form-group">
+                        <label>الاسم الرباعي واللقب *</label>
+                        <input type="text" id="fullName" required placeholder="الاسم الكامل">
+                    </div>
+
+                    <div class="form-group">
+                        <label>رقم الهاتف (واتساب) *</label>
+                        <input type="tel" id="phone" required placeholder="07XXXXXXXXX">
+                    </div>
+
+                    <div class="form-group">
+                        <label>المحافظة والمنطقة / القضاء *</label>
+                        <input type="text" id="location" required placeholder="مثال: بغداد - المنصور">
+                    </div>
+
+                    <div class="form-group">
+                        <label>الملف التنظيمي حسب الاختصاص *</label>
+                        <select id="department" required>
+                            <option value="">-- اختر الملف التنظيمي --</option>
+                            <option value="ملف العشائر">ملف العشائر</option>
+                            <option value="ملف الطلبة">ملف الطلبة</option>
+                            <option value="ملف الشباب والرياضة">ملف الشباب والرياضة</option>
+                            <option value="ملف الكفاءات (الشهادات العليا)">ملف الكفاءات (الشهادات العليا)</option>
+                            <option value="الملف الأمني (الضباط والأجهزة الأمنية)">الملف الأمني (الضباط والأجهزة الأمنية)</option>
+                            <option value="ملف المحامين والقانونيين">ملف المحامين والقانونيين</option>
+                            <option value="ملف التحشيد">ملف التحشيد</option>
+                            <option value="ملف المهندسين">ملف المهندسين</option>
+                            <option value="ملف الكوادر التربوية">ملف الكوادر التربوية</option>
+                            <option value="ملف الكوادر الطبية">ملف الكوادر الطبية</option>
+                            <option value="ملف الكادر النسوي">ملف الكادر النسوي</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>التفاصيل المهنية / العشيرة / الكلية / الرتبة</label>
+                        <input type="text" id="specialtyDetail" placeholder="تفاصيل الاختصاص أو اسم العشيرة أو الدائرة">
+                    </div>
+
+                    <div class="form-group">
+                        <label>رقم بطاقة الناخب البيومترية</label>
+                        <input type="text" id="voterCardId" placeholder="رقم بطاقة الناخب (إن وجد)">
+                    </div>
+
+                    <div class="form-group">
+                        <label>اسم أو رقم هوية المُعرِّف (الشخص الذي جلبه للحركة)</label>
+                        <input type="text" id="referrerId" placeholder="اتركه فارغاً إذا كان تسجيلاً مباشراً">
+                    </div>
+
+                    <div class="form-group">
+                        <label>عدد الوصول المضمون (أفراد العائلة / المحيط التابعين له)</label>
+                        <input type="number" id="reachCount" value="1" min="1" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <i class="fa-solid fa-check-circle"></i> حفظ وتسجيل في قاعدة البيانات
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 3. السجل العام والبحث والانتخابات -->
+        <div id="sec-members" class="section">
+            <div class="card">
+                <div class="form-group" style="margin-bottom: 10px;">
+                    <input type="text" id="searchInput" placeholder="بحث بالاسم، رقم الهوية، أو المُعرِّف..." onkeyup="renderMembers()">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <select id="filterDept" onchange="renderMembers()">
+                        <option value="ALL">جميع الملفات التنظيمية</option>
+                        <option value="ملف العشائر">ملف العشائر</option>
+                        <option value="ملف الطلبة">ملف الطلبة</option>
+                        <option value="ملف الشباب والرياضة">ملف الشباب والرياضة</option>
+                        <option value="ملف الكفاءات (الشهادات العليا)">ملف الكفاءات (الشهادات العليا)</option>
+                        <option value="الملف الأمني (الضباط والأجهزة الأمنية)">الملف الأمني (الضباط والأجهزة الأمنية)</option>
+                        <option value="ملف المحامين والقانونيين">ملف المحامين والقانونيين</option>
+                        <option value="ملف التحشيد">ملف التحشيد</option>
+                        <option value="ملف المهندسين">ملف المهندسين</option>
+                        <option value="ملف الكوادر التربوية">ملف الكوادر التربوية</option>
+                        <option value="ملف الكوادر الطبية">ملف الكوادر الطبية</option>
+                        <option value="ملف الكادر النسوي">ملف الكادر النسوي</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="membersList"></div>
+        </div>
+
+        <!-- 4. الإعدادات وربط قاعدة البيانات -->
+        <div id="sec-settings" class="section">
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-database"></i> إعدادات الربط السحابي (Firebase)</div>
+                <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.6;">
+                    أدخل رابط قاعدة بيانات Firebase Realtime Database لتتمكن إدارة مكتب المهندس حيدر الحجيمي ومسؤولو الملفات من العمل على نفس البيانات لحظياً.
+                </p>
+                <div class="form-group">
+                    <label>رابط قاعدة البيانات (Firebase URL)</label>
+                    <input type="url" id="firebaseUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+                </div>
+                <button class="btn btn-accent" onclick="saveFirebaseConfig()">
+                    <i class="fa-solid fa-save"></i> حفظ وتفعيل الاتصال السحابي
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-file-excel"></i> تصدير البيانات والنسخ الاحتياطي</div>
+                <button class="btn btn-primary" onclick="exportToCSV()">
+                    <i class="fa-solid fa-download"></i> تصدير سجل حركة البشائر إلى Excel (CSV)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شريط التنقل السفلي -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('sec-dashboard', this)">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>الإحصائيات</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('sec-register', this)">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>تسجيل منتمي</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('sec-members', this)">
+            <i class="fa-solid fa-users-viewfinder"></i>
+            <span>السجل والانتخابات</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('sec-settings', this)">
+            <i class="fa-solid fa-gear"></i>
+            <span>الإعدادات</span>
+        </div>
+    </div>
+
+    <script>
+        const DEPARTMENTS = [
+            "ملف العشائر", "ملف الطلبة", "ملف الشباب والرياضة",
+            "ملف الكفاءات (الشهادات العليا)", "الملف الأمني (الضباط والأجهزة الأمنية)",
+            "ملف المحامين والقانونيين", "ملف التحشيد", "ملف المهندسين",
+            "ملف الكوادر التربوية", "ملف الكوادر الطبية", "ملف الكادر النسوي"
+        ];
+
+        let membersData = [];
+        let idCardBase64 = "";
+        let resCardBase64 = "";
+        let firebaseUrl = localStorage.getItem('bashaer_firebase_url') || "";
+
+        document.getElementById('firebaseUrlInput').value = firebaseUrl;
+
+        function switchTab(secId, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(secId).classList.add('active');
+            el.classList.add('active');
+            if(secId === 'sec-dashboard') updateDashboard();
+            if(secId === 'sec-members') renderMembers();
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        function handleImageUpload(input, previewId, runOcr) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 800;
+                    const scale = maxW / img.width;
+                    canvas.width = maxW;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    const compressed = canvas.toDataURL('image/jpeg', 0.7);
+                    const prev = document.getElementById(previewId);
+                    prev.src = compressed;
+                    prev.style.display = 'block';
+
+                    if (previewId === 'idCardPreview') idCardBase64 = compressed;
+                    if (previewId === 'resCardPreview') resCardBase64 = compressed;
+
+                    if (runOcr && window.Tesseract) {
+                        const status = document.getElementById('ocrStatus');
+                        status.style.display = 'block';
+                        Tesseract.recognize(compressed, 'ara+eng').then(({ data: { text } }) => {
+                            const nums = text.match(/\d{8,12}/);
+                            if (nums && !document.getElementById('nationalId').value) {
+                                document.getElementById('nationalId').value = nums[0];
+                                showToast('تم استخراج رقم الهوية تلقائياً');
+                            }
+                            status.style.display = 'none';
+                        }).catch(() => status.style.display = 'none');
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveFirebaseConfig() {
+            let url = document.getElementById('firebaseUrlInput').value.trim();
+            if (url && url.endsWith('/')) url = url.slice(0, -1);
+            localStorage.setItem('bashaer_firebase_url', url);
+            firebaseUrl = url;
+            showToast('تم حفظ رابط قاعدة البيانات');
+            loadData();
+        }
+
+        async function loadData() {
+            if (firebaseUrl) {
+                try {
+                    document.getElementById('syncStatus').innerText = "جاري المزامنة...";
+                    const res = await fetch(`${firebaseUrl}/members.json`);
+                    const data = await res.json();
+                    membersData = data ? Object.keys(data).map(k => ({ firebaseKey: k, ...data[k] })) : [];
+                    document.getElementById('syncStatus').innerText = "متصل سحابياً";
+                } catch (e) {
+                    document.getElementById('syncStatus').innerText = "وضع محلي";
+                    membersData = JSON.parse(localStorage.getItem('bashaer_members') || "[]");
+                }
+            } else {
+                document.getElementById('syncStatus').innerText = "حفظ محلي";
+                membersData = JSON.parse(localStorage.getItem('bashaer_members') || "[]");
+            }
+            updateDashboard();
+            renderMembers();
+        }
+
+        document.getElementById('memberForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const natId = document.getElementById('nationalId').value.trim();
+
+            if (membersData.some(m => m.nationalId === natId)) {
+                alert('تنبيه: هذا الشخص مسجل مسبقاً في تنظيمات حركة البشائر بنفس رقم الهوية!');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...';
+
+            const newMember = {
+                id: Date.now().toString(),
+                nationalId: natId,
+                residenceId: document.getElementById('residenceId').value.trim(),
+                fullName: document.getElementById('fullName').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                location: document.getElementById('location').value.trim(),
+                department: document.getElementById('department').value,
+                specialtyDetail: document.getElementById('specialtyDetail').value.trim(),
+                voterCardId: document.getElementById('voterCardId').value.trim(),
+                referrerId: document.getElementById('referrerId').value.trim(),
+                reachCount: parseInt(document.getElementById('reachCount').value) || 1,
+                voted: false,
+                idCardImg: idCardBase64,
+                resCardImg: resCardBase64,
+                createdAt: new Date().toLocaleDateString('ar-IQ')
+            };
+
+            if (firebaseUrl) {
+                try {
+                    await fetch(`${firebaseUrl}/members.json`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newMember)
+                    });
+                } catch (err) {
+                    alert('خطأ في الاتصال السحابي، سيتم الحفظ محلياً');
+                }
+            }
+
+            membersData.push(newMember);
+            localStorage.setItem('bashaer_members', JSON.stringify(membersData));
+
+            this.reset();
+            idCardBase64 = ""; resCardBase64 = "";
+            document.getElementById('idCardPreview').style.display = 'none';
+            document.getElementById('resCardPreview').style.display = 'none';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> حفظ وتسجيل في قاعدة البيانات';
+            
+            showToast('تم تسجيل المنتمي بنجاح!');
+            loadData();
+        });
+
+        function updateDashboard() {
+            const total = membersData.length;
+            const totalReach = membersData.reduce((sum, m) => sum + (parseInt(m.reachCount) || 1), 0);
+            const votedCount = membersData.filter(m => m.voted).length;
+            const percent = total > 0 ? Math.round((votedCount / total) * 100) : 0;
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-reach').innerText = totalReach;
+            document.getElementById('stat-voted').innerText = votedCount;
+            document.getElementById('stat-percent').innerText = percent + "%";
+
+            const summaryDiv = document.getElementById('departments-summary');
+            summaryDiv.innerHTML = "";
+            DEPARTMENTS.forEach(dept => {
+                const deptMembers = membersData.filter(m => m.department === dept);
+                const deptReach = deptMembers.reduce((s, m) => s + (parseInt(m.reachCount) || 1), 0);
+                summaryDiv.innerHTML += `
+                    <div class="dept-item">
+                        <div>
+                            <div style="font-weight:700; font-size:0.92rem;">${dept}</div>
+                            <div style="font-size:0.78rem; color:var(--muted);">الوصول الانتخابي: ${deptReach} صوت</div>
+                        </div>
+                        <span class="dept-count">${deptMembers.length} عضو</span>
+                    </div>
+                `;
+            });
+        }
+
+        function renderMembers() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const deptFilter = document.getElementById('filterDept').value;
+            const listDiv = document.getElementById('membersList');
+            listDiv.innerHTML = "";
+
+            const filtered = membersData.filter(m => {
+                const matchDept = deptFilter === "ALL" || m.department === deptFilter;
+                const matchText = m.fullName.toLowerCase().includes(query) || 
+                                  m.nationalId.includes(query) || 
+                                  (m.referrerId && m.referrerId.toLowerCase().includes(query));
+                return matchDept && matchText;
+            });
+
+            if (filtered.length === 0) {
+                listDiv.innerHTML = `<div style="text-align:center; color:var(--muted); padding:30px;">لا توجد بيانات مطابقة</div>`;
+                return;
+            }
+
+            filtered.forEach(m => {
+                const recruitedCount = membersData.filter(other => 
+                    other.referrerId && (other.referrerId === m.nationalId || other.referrerId === m.fullName)
+                ).length;
+
+                listDiv.innerHTML += `
+                    <div class="member-card">
+                        <div class="member-header">
+                            <div>
+                                <div class="member-name">${m.fullName}</div>
+                                <div style="font-size:0.8rem; color:var(--muted);">${m.location} | ${m.phone}</div>
+                            </div>
+                            <span class="member-dept">${m.department}</span>
+                        </div>
+                        <div class="member-meta">
+                            <strong>رقم الهوية:</strong> ${m.nationalId} | <strong>بطاقة السكن:</strong> ${m.residenceId}<br>
+                            <strong>التفاصيل:</strong> ${m.specialtyDetail || 'لا يوجد'} | <strong>بطاقة الناخب:</strong> ${m.voterCardId || 'غير مدخلة'}<br>
+                            <strong>أعداد الوصول (العائلة):</strong> ${m.reachCount} | <strong>المُستقطَبين بواسطته:</strong> ${recruitedCount} شخص
+                        </div>
+                        <div class="member-actions">
+                            <button class="btn btn-sm ${m.voted ? 'btn-vote-yes' : 'btn-vote-no'}" onclick="toggleVote('${m.id}')">
+                                <i class="fa-solid ${m.voted ? 'fa-check-double' : 'fa-fingerprint'}"></i>
+                                ${m.voted ? 'تم التصويت بالانتخابات' : 'تأشير المشاركة بالانتخابات'}
+                            </button>
+                            ${m.idCardImg ? `<button class="btn btn-sm btn-accent" onclick="viewDoc('${m.id}', 'id')">عرض الهوية</button>` : ''}
+                            ${m.resCardImg ? `<button class="btn btn-sm btn-accent" onclick="viewDoc('${m.id}', 'res')">بطاقة السكن</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function toggleVote(id) {
+            const idx = membersData.findIndex(m => m.id === id);
+            if (idx === -1) return;
+            membersData[idx].voted = !membersData[idx].voted;
+            localStorage.setItem('bashaer_members', JSON.stringify(membersData));
+
+            if (firebaseUrl && membersData[idx].firebaseKey) {
+                await fetch(`${firebaseUrl}/members/${membersData[idx].firebaseKey}/voted.json`, {
+                    method: 'PUT',
+                    body: JSON.stringify(membersData[idx].voted)
+                });
+            }
+            renderMembers();
+            updateDashboard();
+            showToast(membersData[idx].voted ? 'تم تأشير التصويت بنجاح' : 'تم إلغاء تأشير التصويت');
+        }
+
+        function viewDoc(id, type) {
+            const m = membersData.find(x => x.id === id);
+            const imgData = type === 'id' ? m.idCardImg : m.resCardImg;
+            if (!imgData) return;
+            const win = window.open();
+            win.document.write(`<img src="${imgData}" style="width:100%; max-width:600px;">`);
+        }
+
+        function exportToCSV() {
+            let csv = "\uFEFFالاسم الكامل,رقم الهوية,بطاقة السكن,الهاتف,المنطقة,الملف التنظيمي,التفاصيل,بطاقة الناخب,المعرف,عدد الوصول,شارك بالانتخابات\n";
+            membersData.forEach(m => {
+                csv += `"${m.fullName}","${m.nationalId}","${m.residenceId}","${m.phone}","${m.location}","${m.department}","${m.specialtyDetail}","${m.voterCardId}","${m.referrerId}","${m.reachCount}","${m.voted ? 'نعم' : 'لا'}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `تنظيمات_حركة_البشائر_${new Date().toLocaleDateString('ar-IQ')}.csv`;
+            link.click();
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
